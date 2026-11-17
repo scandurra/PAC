@@ -1,9 +1,0 @@
-services:
-  main:
-    image: openjdk:23
-    container_name: "main"
-    volumes:
-      - ./main.jar:/tmp/main.jar
-      - ./input.txt:/tmp/input.txt
-    working_dir: /tmp
-    command: ["java", "-jar", "main.jar"]

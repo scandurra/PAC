@@ -1,11 +1,6 @@
-version: "3.9"
-
 services:
-  myapp:
+  sommatore:
     build: .
-    container_name: docker-2
-    restart: unless-stopped
+    container_name: sommatore
     volumes:
-      - ./input.txt:/app/input.txt
-    working_dir: /app
-    command: ["java", "-jar", "sommatore.jar", "input.txt"]
+      - ./numeri.txt:/app/numeri.txt
