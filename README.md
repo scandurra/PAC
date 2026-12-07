@@ -25,9 +25,9 @@ Here there are links to the software material related to each lesson (draft prog
 - [MVC controlla numeri](./TUT2/Tutorato2_MVC_Calcolatrice)
 - [Window builder](./TUT2/Tutorato2_MVC_Calcolatrice)
 
-#### [**TUT3**](./TUT3) – Static and dynamic code analysis
+#### Agentic coding (look at this [repo](https://github.com/mpiffari/project_cursor_template)) 
 
-#### [**TUT4**](./TUT4) – Data interchange formats on the Internet (XML, JSON)
+#### [**TUT3**](./TUT3) - [**TUT4**](./TUT4) – Static and dynamic code analysis - Data interchange formats on the Internet (XML, JSON)
 
 #### [**TUT5**](./TUT5) – Developing microservices with Spring
 
