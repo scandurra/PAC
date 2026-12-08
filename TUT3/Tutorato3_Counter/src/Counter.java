@@ -44,11 +44,7 @@ public class Counter {
     private int max = 100;
     private List<String> history = new ArrayList<>();
     private String unused = "non usato";
-
-    public Tutorato3_Counter() {
-        this.count = 0;
-    }
-
+    
     // ---- Contatore (codice duplicato) ----
 
 
