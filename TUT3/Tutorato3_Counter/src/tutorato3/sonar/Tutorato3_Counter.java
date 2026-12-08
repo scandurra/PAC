@@ -1,3 +1,5 @@
+package tutorato3.sonar;
+
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
@@ -10,32 +12,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
-public class Counter {
-	private int n;
+/**
+ * Classe di esempio per l'analisi statica (SonarQube for IDE).
+ * Contiene volutamente difetti: NON usare come modello.
+ */
+public class Tutorato3_Counter {
 
-	public Counter() {
-		n = 0;
-	}
-
-	public Counter(int start) {
-		this.n = start;
-	}
-
-	public int inc() {
-		this.n += 1;
-		return this.n;
-	}
-
-	public int dec() {
-		this.n -= 1;
-		return this.n;
-	}
-
-	public int get() {
-		return this.n;
-	}
-	
-	// Example for Sonarqube problems
     private static final String DB_URL = "jdbc:mysql://localhost:3306/tutorato";
     private static final String DB_USER = "root";
     private static final String DB_PASSWORD = "admin123";
@@ -44,9 +26,30 @@ public class Counter {
     private int max = 100;
     private List<String> history = new ArrayList<>();
     private String unused = "non usato";
-    
+
+    public Tutorato3_Counter() {
+        this.count = 0;
+    }
+
     // ---- Contatore (codice duplicato) ----
 
+    public int inc() {
+        if (count < max) {
+            count = count + 1;
+            history.add("inc");
+            System.out.println("Nuovo valore: " + count);
+        }
+        return count;
+    }
+
+    public int dec() {
+        if (count > 0) {
+            count = count - 1;
+            history.add("dec");
+            System.out.println("Nuovo valore: " + count);
+        }
+        return count;
+    }
 
     public void reset() {
         count = 0;
@@ -145,7 +148,7 @@ public class Counter {
     // TODO sistemare
 
     public static void main(String[] args) {
-        Counter c = new Counter();
+        Tutorato3_Counter c = new Tutorato3_Counter();
         c.inc();
         c.inc();
         c.dec();
