@@ -5,45 +5,30 @@
 	<parent>
 		<groupId>org.springframework.boot</groupId>
 		<artifactId>spring-boot-starter-parent</artifactId>
-		<version>3.4.12</version>
+		<version>4.2.0</version>
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
 	<groupId>com.example</groupId>
-	<artifactId>Tutorato5_RestaurantClient</artifactId>
+	<artifactId>Tutorato5_RestaurantClient_Es4</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name>Tutorato5_RestaurantClient</name>
-	<description>PAC tutoring - spring boot demo</description>
-	<url/>
-	<licenses>
-		<license/>
-	</licenses>
-	<developers>
-		<developer/>
-	</developers>
-	<scm>
-		<connection/>
-		<developerConnection/>
-		<tag/>
-		<url/>
-	</scm>
+	<name>Tutorato5_RestaurantClient_Es4</name>
+	<description>PAC tutoring - spring boot REST client</description>
 	<properties>
 		<java.version>17</java.version>
 	</properties>
 	<dependencies>
+		<!-- Dalla versione 4.0 c'e' uno starter apposta per i client REST: porta RestClient e Jackson,
+		     ma non il server web (Tomcat), che a un client non serve.
+		     Il client NON dipende piu' dal progetto del server: la classe Restaurant e' un record locale. -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-starter-web</artifactId>
+			<artifactId>spring-boot-starter-restclient</artifactId>
 		</dependency>
 
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-starter-test</artifactId>
+			<artifactId>spring-boot-starter-restclient-test</artifactId>
 			<scope>test</scope>
-		</dependency>
-		<dependency>
-			<groupId>com.example</groupId>
-			<artifactId>Ristorante</artifactId>
-			<version>0.0.1-SNAPSHOT</version>
 		</dependency>
 	</dependencies>
 

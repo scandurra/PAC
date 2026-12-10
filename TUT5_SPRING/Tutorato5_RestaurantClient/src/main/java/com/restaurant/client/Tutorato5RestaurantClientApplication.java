@@ -1,6 +1,6 @@
 package com.restaurant.client;
 
-import java.util.ArrayList;
+import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -8,87 +8,85 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.boot.web.client.RestTemplateBuilder;
 import org.springframework.context.annotation.Bean;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.ResourceAccessException;
+import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
-import org.springframework.web.client.RestTemplate;
-import com.restaurant.domain.Restaurant;
 
-// TODO: Auto-generated Javadoc
 /**
- * The Class Tutorato5RestaurantClientApplication.
+ * Client REST del servizio ristoranti (Esercizio 1: chiama tutti i metodi offerti dal server).
+ *
+ * Come nella slide 39 ci sono due metodi {@code @Bean}: il primo crea l'oggetto che fa le
+ * chiamate HTTP, il secondo restituisce il {@link CommandLineRunner} che le esegue all'avvio.
+ * Al posto di RestTemplate, in dismissione da Spring Framework 7, si usa RestClient (slide 41).
  */
 @SpringBootApplication
 public class Tutorato5RestaurantClientApplication {
-	/** The Constant log. */
+
 	private static final Logger log = LoggerFactory.getLogger(Tutorato5RestaurantClientApplication.class);
-	
-	/**
-	 * The main method.
-	 *
-	 * @param args the arguments
-	 */
+
 	public static void main(String[] args) {
 		SpringApplication.run(Tutorato5RestaurantClientApplication.class, args);
 	}
 
-	/**
-	 * Rest template.
-	 *
-	 * @param builder the builder
-	 * @return the rest template
+	/*
+	 * Spring Boot fornisce un RestClient.Builder gia' configurato (ad esempio con Jackson per il
+	 * JSON): gli diamo solo l'indirizzo del server, letto da application.properties.
+	 * E' l'equivalente di RestClient.create("http://localhost:8080") della slide 41.
 	 */
 	@Bean
-	RestTemplate restTemplate(RestTemplateBuilder builder) {
-		return builder.build();
+	RestClient restClient(RestClient.Builder builder, @Value("${restaurant.api.base-url}") String baseUrl) {
+		return builder.baseUrl(baseUrl).build();
 	}
 
-	/**
-	 * Run.
-	 *
-	 * @param restTemplate the rest template
-	 * @return the command line runner
-	 */
 	@Bean
-	CommandLineRunner run(RestTemplate restTemplate) {
-	    return args -> {
-	    	try {
-		        // 1) GET: tutti i ristoranti
-		        ArrayList<?> all = restTemplate.getForObject(
-		                "http://localhost:8080/api/v1/restaurants",
-		                ArrayList.class);
-		        log.info("GET /api/v1/restaurants -> {}", all);
+	CommandLineRunner run(RestClient restClient) {
+		return args -> {
+			try {
+				// 1) GET /restaurants: tutti i ristoranti.
+				// ParameterizedTypeReference dice a Jackson di creare una List<Restaurant>
+				// (con ArrayList.class si otterrebbero solo mappe chiave-valore).
+				List<Restaurant> all = restClient.get()
+						.uri("/restaurants")
+						.retrieve()
+						.body(new ParameterizedTypeReference<>() {});
+				log.info("GET /restaurants -> {}", all);
 
-		        // 2) POST: crea un nuovo ristorante
-		        String name = "Trattoria Client";
-		        String location = "Milano";
-		        Restaurant created = restTemplate.postForObject(
-		                "http://localhost:8080/api/v1/restaurants?name={name}&location={loc}",
-		                null,
-		                Restaurant.class,
-		                name,
-		                location);
-		        log.info("POST /api/v1/restaurants -> {}", created);
+				// 2) POST /restaurants: crea un ristorante. I valori tra graffe vengono codificati
+				// nell'URL (lo spazio diventa %20).
+				Restaurant created = restClient.post()
+						.uri("/restaurants?name={name}&location={location}", "Trattoria Client", "Milano")
+						.retrieve()
+						.body(Restaurant.class);
+				log.info("POST /restaurants -> {}", created);
 
-		        // 3) GET: ristorante per id (es. 1)
-		        Restaurant byId = restTemplate.getForObject(
-		                "http://localhost:8080/api/v1/restaurants/{id}",
-		                Restaurant.class,
-		                1L);
-		        log.info("GET /api/v1/restaurants/1 -> {}", byId);
+				// 3) GET /restaurants/{id}: il ristorante appena creato.
+				Restaurant byId = restClient.get()
+						.uri("/restaurants/{id}", created.id())
+						.retrieve()
+						.body(Restaurant.class);
+				log.info("GET /restaurants/{} -> {}", created.id(), byId);
 
-		        // 4) DELETE: cancella per nome
-		        var id = byId.getId();
-		        restTemplate.delete(
-		                "http://localhost:8080/api/v1/restaurants/{id}",
-		                id);
-		        log.info("DELETE /api/v1/restaurants/{} eseguita", id);
-	        } catch (HttpClientErrorException.NotFound e) {
-	            log.warn("Risorsa non trovata: {}", e.getMessage());
-	        } catch (RestClientException e) {
-	            log.error("Errore chiamando le API del ristorante", e);
-	        }
-	    };
+				// 4) DELETE /restaurants/{id}: la risposta (204) non ha corpo.
+				restClient.delete()
+						.uri("/restaurants/{id}", created.id())
+						.retrieve()
+						.toBodilessEntity();
+				log.info("DELETE /restaurants/{} eseguita", created.id());
+
+				// 5) Lo stesso GET di prima ora risponde 404: RestClient lo segnala con un'eccezione.
+				try {
+					restClient.get().uri("/restaurants/{id}", created.id()).retrieve().body(Restaurant.class);
+				} catch (HttpClientErrorException.NotFound e) {
+					log.info("GET /restaurants/{} -> 404 Not Found, come previsto", created.id());
+				}
+			} catch (ResourceAccessException e) {
+				log.error("Server non raggiungibile: il progetto Tutorato5_Restaurant e' avviato? ({})", e.getMessage());
+			} catch (RestClientException e) {
+				log.error("Errore chiamando le API del ristorante", e);
+			}
+		};
 	}
 }

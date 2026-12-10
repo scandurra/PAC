@@ -4,3 +4,6 @@
 *.jar
 !json-20231013.jar
 bin
+
+# Log scritti dagli esempi Spring (logging.file.name=app.log)
+app.log*

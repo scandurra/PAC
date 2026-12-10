@@ -1,6 +1,7 @@
 package com.restaurant.web;
 
-import java.util.List;
+import java.net.URI;
+import java.util.Collection;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -10,79 +11,62 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.restaurant.domain.Restaurant;
 import com.restaurant.domain.RestaurantService;
-import com.restaurant.init.InitRestaurantDb;
 
-// TODO: Auto-generated Javadoc
 /**
- * The Class RestaurantWebController.
+ * API REST dei ristoranti. Contratto (usato anche dall'app Android):
+ *
+ * <pre>
+ * GET    /restaurants          elenco             200
+ * GET    /restaurants/{id}     un ristorante      200 oppure 404
+ * POST   /restaurants          crea (name, location come parametri di form o query)  201
+ * DELETE /restaurants/{id}     cancella           204 oppure 404
+ * </pre>
  */
 @RestController
-@RequestMapping("/api/v1/restaurants") // 1. Base path + versioning
 public class RestaurantWebController {
-	/** The Constant log. */
+
 	private static final Logger log = LoggerFactory.getLogger(RestaurantWebController.class);
 
-	/** The service. */
 	@Autowired
-	private RestaurantService service;
+	private RestaurantService restaurantService;
 
-	/**
-	 * Gets the restaurant.
-	 *
-	 * @param restaurantId the restaurant id
-	 * @return the restaurant
-	 */
-	// NOTA: @PathVariable deve avere lo stesso nome presente in GetMapping
-	@GetMapping("/{id}")
-	public ResponseEntity<Restaurant> getRestaurant(@PathVariable("id") long restaurantId) {
-		log.debug("GET /restaurants/" + restaurantId);
-		Restaurant r = service.getRestaurant(restaurantId);
-		return r != null ? ResponseEntity.ok(r) : ResponseEntity.notFound().build();
-	}
-
-	/**
-	 * Gets the all restaurants.
-	 *
-	 * @return the all restaurants
-	 */
-	@GetMapping
-	public ResponseEntity<List<Restaurant>> getAllRestaurants() {
+	/* Elenco di tutti i ristoranti (slide Android, "Passo 1 - Lato Spring"). */
+	@GetMapping("/restaurants")
+	public Collection<Restaurant> getRestaurants() {
 		log.debug("GET /restaurants");
-		List<Restaurant> list = service.getAllRestaurants();
-		return ResponseEntity.ok(list); // 200 OK
+		return restaurantService.getAllRestaurants();
 	}
 
-	/**
-	 * Adds the restaurant.
-	 *
-	 * @param restaurantName the restaurant name
-	 * @param location       the location
-	 * @return the restaurant
-	 */
-	@PostMapping
-	public ResponseEntity<Restaurant> addRestaurant(
-			@RequestParam(defaultValue = "", name = "name") String restaurantName, @RequestParam String location) {
-		Restaurant created = service.createRestaurant(restaurantName, location);
-		return ResponseEntity.status(201) // 201 CREATED
-				.body(created);
+	/* Trova il ristorante con restaurantId: 200 se esiste, 404 altrimenti. */
+	@GetMapping("/restaurants/{restaurantId}")
+	public ResponseEntity<Restaurant> getRestaurant(@PathVariable Long restaurantId) {
+		log.debug("GET /restaurants/{}", restaurantId);
+		Restaurant restaurant = restaurantService.getRestaurant(restaurantId);
+		return restaurant != null ? ResponseEntity.ok(restaurant) : ResponseEntity.notFound().build();
 	}
 
-	/**
-	 * Delete restaurant by id.
-	 *
-	 * @param id the id
-	 * @return the response entity
+	/*
+	 * Crea un nuovo ristorante. Si chiama con name=Prova&location=Roma nel corpo (form) oppure
+	 * nella query string. Risponde 201 Created con l'header Location e il ristorante creato.
 	 */
-	@DeleteMapping("/{id}")
-	public ResponseEntity<Void> deleteRestaurant(@PathVariable long id) {
-		Restaurant deleted = service.deleteRestaurantById(id);
-		return deleted != null ? ResponseEntity.noContent().build() // 204 NO CONTENT
-				: ResponseEntity.notFound().build(); // 404 NOT FOUND
+	@PostMapping("/restaurants")
+	public ResponseEntity<Restaurant> addRestaurant(@RequestParam(defaultValue = "") String name,
+			@RequestParam String location) {
+		log.debug("POST /restaurants name={} location={}", name, location);
+		Restaurant restaurant = restaurantService.createRestaurant(name, location);
+		return ResponseEntity.created(URI.create("/restaurants/" + restaurant.getId())).body(restaurant);
+	}
+
+	/* Cancella il ristorante con restaurantId: 204 se c'era, 404 altrimenti. */
+	@DeleteMapping("/restaurants/{restaurantId}")
+	public ResponseEntity<Void> deleteRestaurant(@PathVariable Long restaurantId) {
+		log.debug("DELETE /restaurants/{}", restaurantId);
+		Restaurant deleted = restaurantService.deleteRestaurantById(restaurantId);
+		return deleted != null ? ResponseEntity.noContent().build() : ResponseEntity.notFound().build();
 	}
 }

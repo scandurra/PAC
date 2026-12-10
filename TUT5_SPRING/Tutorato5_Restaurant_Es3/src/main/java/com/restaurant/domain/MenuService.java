@@ -1,137 +1,72 @@
 package com.restaurant.domain;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
-// TODO: Auto-generated Javadoc
 /**
- * The Class MenuService.
+ * Servizio separato per i menu (Esercizio 3). Il ristorante si indica per nome, come chiede la
+ * consegna; per trovarlo si usa RestaurantService.
+ *
+ * Qui le dipendenze arrivano dal costruttore invece che da {@code @Autowired} sul campo: se una
+ * classe ha un solo costruttore, Spring lo usa da solo. I campi possono cosi' essere final e la
+ * classe si puo' creare anche in un test, passando oggetti finti.
  */
 @Service
 public class MenuService {
 
-	/** The Constant log. */
 	private static final Logger log = LoggerFactory.getLogger(MenuService.class);
 
-	/** The menu repository. */
 	private final MenuRepository menuRepository;
+	private final RestaurantService restaurantService;
 
-	/**
-	 * Instantiates a new menu service.
-	 *
-	 * @param menuRepository the menu repository
-	 */
-	// Costruttore injection (meglio di new)
-	public MenuService(MenuRepository menuRepository) {
+	public MenuService(MenuRepository menuRepository, RestaurantService restaurantService) {
 		this.menuRepository = menuRepository;
+		this.restaurantService = restaurantService;
 	}
 
 	/**
-	 * Creates the menu.
-	 *
-	 * @param restaurant the restaurant
-	 * @param piatti     the piatti
-	 * @return the menu
+	 * Il menu del ristorante con questo nome. Se il ristorante esiste ma non ha ancora un menu,
+	 * restituisce un menu vuoto; se il ristorante non esiste, restituisce null.
 	 */
-	// Creazione di un nuovo menù
-	public Menu createMenu(Restaurant restaurant, List<Piatto> piatti) {
-		Objects.requireNonNull(restaurant, "restaurant must not be null");
-		if (piatti == null) {
-			piatti = new ArrayList<>();
+	public Menu getMenu(String restaurantName) {
+		Restaurant restaurant = restaurantService.getRestaurantByName(restaurantName);
+		if (restaurant == null) {
+			log.warn("Restaurant not found: {}", restaurantName);
+			return null;
 		}
-
-		log.info("Creating menu for restaurantId={} ({}) with {} dish(es)", restaurant.getId(), restaurant.getName(),
-				piatti.size());
-
-		Menu newMenu = new Menu(restaurant).addAll(piatti);
-		Menu saved = menuRepository.save(newMenu);
-
-		log.debug("Menu created with id={} for restaurantId={}", saved.getId(), restaurant.getId());
-		return saved;
+		Menu menu = menuRepository.findByRestaurantId(restaurant.getId());
+		return menu != null ? menu : new Menu(restaurant);
 	}
 
-	/**
-	 * Adds the single item.
-	 *
-	 * @param restaurant the restaurant
-	 * @param piatto     the piatto
-	 * @return the menu
-	 */
-	// Aggiunta di un singolo piatto ad un menù esistente
-	public Menu addSingleItem(Restaurant restaurant, Piatto piatto) {
-		Objects.requireNonNull(restaurant, "restaurant must not be null");
-		Objects.requireNonNull(piatto, "piatto must not be null");
+	/** Imposta tutto il menu in una volta, sostituendo quello precedente. Null se il ristorante non esiste. */
+	public Menu setMenu(String restaurantName, List<Piatto> piatti) {
+		Restaurant restaurant = restaurantService.getRestaurantByName(restaurantName);
+		if (restaurant == null) {
+			log.warn("Restaurant not found: {}", restaurantName);
+			return null;
+		}
+		Menu menu = new Menu(restaurant);
+		menu.addAll(piatti);
+		log.info("Setting menu of {} with {} dish(es)", restaurantName, piatti.size());
+		return menuRepository.save(menu);
+	}
 
-		log.info("Adding dish '{}' to menu of restaurantId={} ({})", piatto.getNome(), restaurant.getId(),
-				restaurant.getName());
-
+	/** Aggiunge un piatto al menu (creandolo se manca). Null se il ristorante non esiste. */
+	public Menu addPiatto(String restaurantName, Piatto piatto) {
+		Restaurant restaurant = restaurantService.getRestaurantByName(restaurantName);
+		if (restaurant == null) {
+			log.warn("Restaurant not found: {}", restaurantName);
+			return null;
+		}
 		Menu menu = menuRepository.findByRestaurantId(restaurant.getId());
 		if (menu == null) {
-			log.warn("No menu found for restaurantId={}, cannot add dish", restaurant.getId());
-			return null;
+			menu = menuRepository.save(new Menu(restaurant));
 		}
-
 		menu.add(piatto);
-		log.debug("Dish '{}' added to menuId={}", piatto.getNome(), menu.getId());
-		return menu;
-	}
-
-	/**
-	 * Gets the menu.
-	 *
-	 * @param id the id
-	 * @return the menu
-	 */
-	// Ritorna un menù dato il suo id
-	public Menu getMenu(Long id) {
-		if (id == null) {
-			log.warn("getMenu called with null id");
-			return null;
-		}
-		log.debug("Retrieving menu by id={}", id);
-		Menu menu = menuRepository.findById(id);
-		log.info("Menu {} for id={}", menu != null ? "found" : "not found", id);
-		return menu;
-	}
-
-	/**
-	 * Gets the menu by restaurant id.
-	 *
-	 * @param id the id
-	 * @return the menu by restaurant id
-	 */
-	// Ritorna un menù dato l'id del ristorante
-	public Menu getMenuByRestaurantId(Long id) {
-		if (id == null) {
-			log.warn("getMenuByRestaurantId called with null id");
-			return null;
-		}
-		log.debug("Retrieving menu by restaurantId={}", id);
-		Menu menu = menuRepository.findByRestaurantId(id);
-		log.info("Menu {} for restaurantId={}", menu != null ? "found" : "not found", id);
-		return menu;
-	}
-
-	/**
-	 * Gets the menu by restaurant name.
-	 *
-	 * @param name the name
-	 * @return the menu by restaurant name
-	 */
-	// Ritorna un menù dato il nome del ristorante
-	public Menu getMenuByRestaurantName(String name) {
-		if (name == null || name.isBlank()) {
-			log.warn("getMenuByRestaurantName called with null/blank name");
-			return null;
-		}
-		log.debug("Retrieving menu by restaurant name='{}'", name);
-		Menu menu = menuRepository.findByRestaurantName(name);
-		log.info("Menu {} for restaurant name='{}'", menu != null ? "found" : "not found", name);
+		log.info("Added {} to the menu of {}", piatto, restaurantName);
 		return menu;
 	}
 }
