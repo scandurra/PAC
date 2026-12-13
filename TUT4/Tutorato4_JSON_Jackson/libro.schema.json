@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Libro",
+  "type": "object",
+  "properties": {
+    "titolo":  { "type": "string" },
+    "autore":  { "type": "string" },
+    "editore": { "type": "string" },
+    "prefazione": {
+      "type": "object",
+      "properties": {
+        "autore": { "type": "string" },
+        "testo":  { "type": "string" }
+      },
+      "required": ["testo"],
+      "additionalProperties": false
+    },
+    "indice":   { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+    "capitoli": { "type": "array", "items": { "type": "string" }, "minItems": 1 }
+  },
+  "required": ["titolo", "autore", "editore", "indice", "capitoli"],
+  "additionalProperties": false
+}

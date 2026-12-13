@@ -1,0 +1,12 @@
+{
+  "titolo": "1984",
+  "autore": "G. Orwell",
+  "editore": "Mondadori",
+  "prefazione": { "autore": "Bill Gates", "testo": "Questo libro non dice il vero. Orwell ha sbagliato..." },
+  "indice": ["Parte prima", "Parte seconda"],
+  "capitoli": [
+    "1. Era una notte buia e tempestosa...",
+    "2. Testo del secondo capitolo...",
+    "3. Testo del terzo capitolo..."
+  ]
+}

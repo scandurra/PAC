@@ -115,19 +115,19 @@ public class SaxParser extends DefaultHandler {
 
 	@Override
 	public void startPrefixMapping(String prefix, String uri) throws SAXException {
-		System.out.println("startDocument " + prefix + " uri " + uri);
+		System.out.println("startPrefixMapping " + prefix + " uri " + uri);
 		
 	}
 
 	@Override
 	public void endPrefixMapping(String prefix) throws SAXException {
-		System.out.println("startDocument " + prefix);
+		System.out.println("endPrefixMapping " + prefix);
 		
 	}
 
 	@Override
 	public void ignorableWhitespace(char[] ch, int start, int length) throws SAXException {
-		System.out.println("startDocument - start " + start + " len " + length);
+		System.out.println("ignorableWhitespace - start " + start + " len " + length);
 		
 	}
 

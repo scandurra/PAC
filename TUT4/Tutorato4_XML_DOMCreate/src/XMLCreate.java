@@ -167,7 +167,7 @@ public class XMLCreate {
 		LSSerializer serializer = ls.createLSSerializer();
 		try {
 			output.setCharacterStream(w);
-			output.setEncoding("ISO-8859-1");
+			output.setEncoding("UTF-8"); // deve coincidere con la codifica del Writer (vedi Main)
 			serializer.getDomConfig().setParameter("format-pretty-print", true);
 			serializer.write(d, output);
 

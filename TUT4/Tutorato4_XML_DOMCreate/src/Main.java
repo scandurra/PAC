@@ -1,5 +1,6 @@
 import java.io.FileWriter;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 
 import org.w3c.dom.Document;
 
@@ -21,7 +22,7 @@ public class Main {
 		instance.createCorso(d, nome, codice, argomenti);
 
 		try {
-			instance.saveDocument(d, new FileWriter("corso_2.xml"));
+			instance.saveDocument(d, new FileWriter("corso_2.xml", StandardCharsets.UTF_8));
 			// Su stdout
 			// instance.saveDocument(d, new PrintWriter(System.out));
 		} catch (IOException ex) {

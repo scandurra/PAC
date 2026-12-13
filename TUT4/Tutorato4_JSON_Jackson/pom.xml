@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>it.unibg.pac</groupId>
+    <artifactId>tutorato4-json-jackson</artifactId>
+    <version>1.0</version>
+    <name>Tutorato4_JSON_Jackson</name>
+
+    <properties>
+        <!-- Jackson 3 richiede almeno Java 17 -->
+        <maven.compiler.release>17</maven.compiler.release>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+
+    <dependencies>
+        <!-- Porta con sé jackson-core (tools.jackson.core) e jackson-annotations
+             (che in Jackson 3 resta nel package com.fasterxml.jackson.annotation) -->
+        <dependency>
+            <groupId>tools.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+            <version>3.2.1</version>
+        </dependency>
+    </dependencies>
+</project>
