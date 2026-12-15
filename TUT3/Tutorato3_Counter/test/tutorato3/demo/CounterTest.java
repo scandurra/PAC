@@ -50,7 +50,7 @@ public class CounterTest {
 	 * Test volutamente rosso, da usare a lezione per mostrare un fallimento:
 	 * togli @Ignore per vederlo fallire.
 	 */
-	@Ignore("Esempio di test rosso per la lezione: togli @Ignore per vederlo fallire")
+	// @Ignore("Esempio di test rosso per la lezione: togli @Ignore per vederlo fallire")
 	@Test
 	public void testNewCounterFailure() {
 		assertNotEquals(0, c.get());

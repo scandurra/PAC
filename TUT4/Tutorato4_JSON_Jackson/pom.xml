@@ -23,5 +23,13 @@
             <artifactId>jackson-databind</artifactId>
             <version>3.2.1</version>
         </dependency>
+
+        <!-- Validazione con JSON Schema. La serie 3.x è quella per Java 17+ e
+             Jackson 3 (la serie 2.x usa Jackson 2: non va mescolata qui). -->
+        <dependency>
+            <groupId>com.networknt</groupId>
+            <artifactId>json-schema-validator</artifactId>
+            <version>3.0.2</version>
+        </dependency>
     </dependencies>
 </project>

@@ -22,7 +22,7 @@ public class Main {
 		instance.createCorso(d, nome, codice, argomenti);
 
 		try {
-			instance.saveDocument(d, new FileWriter("corso_2.xml", StandardCharsets.UTF_8));
+			instance.saveDocument(d, new FileWriter("corso_3.xml", StandardCharsets.UTF_8));
 			// Su stdout
 			// instance.saveDocument(d, new PrintWriter(System.out));
 		} catch (IOException ex) {
