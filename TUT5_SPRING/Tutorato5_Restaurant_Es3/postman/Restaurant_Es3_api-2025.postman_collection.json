@@ -1,0 +1,834 @@
+{
+  "info": {
+    "name": "PAC - Restaurant Es3",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Tutte le API di Tutorato5_Restaurant_Es3. Riavvia il server ed esegui le cartelle in ordine (Run collection): i dati sono in memoria."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8085/api/v1"
+    },
+    {
+      "key": "newRestaurantId",
+      "value": "6"
+    },
+    {
+      "key": "newMenuId",
+      "value": "1"
+    },
+    {
+      "key": "ghostMenuId",
+      "value": "2"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Ristoranti",
+      "item": [
+        {
+          "name": "Lista ristoranti",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "restaurants"
+              ],
+              "raw": "{{baseUrl}}/restaurants"
+            },
+            "description": "Tutti i ristoranti."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Almeno i 6 ristoranti iniziali\", () => pm.expect(pm.response.json().length).to.be.at.least(6));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ristorante per id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "restaurants",
+                "5"
+              ],
+              "raw": "{{baseUrl}}/restaurants/5"
+            },
+            "description": "Con i dati iniziali l'id 5 e' Seta."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"E' Seta\", () => pm.expect(pm.response.json().NOME_R).to.eql(\"Seta\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ricerca per prefisso",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "restaurants",
+                "prefix",
+                "L"
+              ],
+              "raw": "{{baseUrl}}/restaurants/prefix/L"
+            },
+            "description": "Nomi che iniziano per L (distingue maiuscole e minuscole)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Tutti iniziano per L\", () => pm.response.json().forEach(r => pm.expect(r.NOME_R.startsWith(\"L\")).to.be.true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crea ristorante",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "restaurants"
+              ],
+              "query": [
+                {
+                  "key": "name",
+                  "value": "Trattoria%20Test"
+                },
+                {
+                  "key": "location",
+                  "value": "Bergamo"
+                }
+              ],
+              "raw": "{{baseUrl}}/restaurants?name=Trattoria%20Test&location=Bergamo"
+            },
+            "description": "Parametri name e location. Salva l'id in newRestaurantId."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", () => pm.response.to.have.status(201));",
+                  "const r = pm.response.json();",
+                  "pm.collectionVariables.set(\"newRestaurantId\", r.ID_R);",
+                  "pm.test(\"Nome corretto\", () => pm.expect(r.NOME_R).to.eql(\"Trattoria Test\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Rileggi il ristorante creato",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "restaurants",
+                "{{newRestaurantId}}"
+              ],
+              "raw": "{{baseUrl}}/restaurants/{{newRestaurantId}}"
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Location corretta\", () => pm.expect(pm.response.json().POSIZIONE_R).to.eql(\"Bergamo\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Menu",
+      "item": [
+        {
+          "name": "Menu per id ristorante",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "menus",
+                "ID",
+                "5"
+              ],
+              "raw": "{{baseUrl}}/menus/ID/5"
+            },
+            "description": "Il segmento ID e' maiuscolo."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Almeno 3 piatti\", () => pm.expect(pm.response.json().piatti.length).to.be.at.least(3));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Menu per nome ristorante",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "menus",
+                "name",
+                "Seta"
+              ],
+              "raw": "{{baseUrl}}/menus/name/Seta"
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Menu di Seta\", () => pm.expect(pm.response.json().restaurant.NOME_R).to.eql(\"Seta\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Menu per id menu",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "menus",
+                "byid",
+                "0"
+              ],
+              "raw": "{{baseUrl}}/menus/byid/0"
+            },
+            "description": "Il menu iniziale di Seta ha id 0."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Id 0\", () => pm.expect(pm.response.json().id).to.eql(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crea menu con piu' piatti",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "menus",
+                "addmenu",
+                "{{newRestaurantId}}"
+              ],
+              "query": [
+                {
+                  "key": "name",
+                  "value": "Casoncelli"
+                },
+                {
+                  "key": "price",
+                  "value": "12.5"
+                },
+                {
+                  "key": "name",
+                  "value": "Polenta%20taragna"
+                },
+                {
+                  "key": "price",
+                  "value": "9"
+                }
+              ],
+              "raw": "{{baseUrl}}/menus/addmenu/{{newRestaurantId}}?name=Casoncelli&price=12.5&name=Polenta%20taragna&price=9"
+            },
+            "description": "name e price ripetuti, nello stesso ordine e nello stesso numero. Salva l'id in newMenuId."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const m = pm.response.json();",
+                  "pm.collectionVariables.set(\"newMenuId\", m.id);",
+                  "pm.test(\"2 piatti\", () => pm.expect(m.piatti.length).to.eql(2));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Aggiungi un piatto",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "menus",
+                "addpiatto",
+                "{{newRestaurantId}}"
+              ],
+              "query": [
+                {
+                  "key": "name",
+                  "value": "Tiramisu"
+                },
+                {
+                  "key": "price",
+                  "value": "5.5"
+                }
+              ],
+              "raw": "{{baseUrl}}/menus/addpiatto/{{newRestaurantId}}?name=Tiramisu&price=5.5"
+            },
+            "description": "Richiede un menu gia' esistente."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"3 piatti\", () => pm.expect(pm.response.json().piatti.length).to.eql(3));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Verifica menu creato",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "menus",
+                "byid",
+                "{{newMenuId}}"
+              ],
+              "raw": "{{baseUrl}}/menus/byid/{{newMenuId}}"
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"3 piatti salvati\", () => pm.expect(pm.response.json().piatti.length).to.eql(3));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Eliminazione",
+      "item": [
+        {
+          "name": "Elimina il ristorante creato",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "restaurants",
+                "{{newRestaurantId}}"
+              ],
+              "raw": "{{baseUrl}}/restaurants/{{newRestaurantId}}"
+            },
+            "description": "204 senza corpo."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ristorante eliminato: 404",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "restaurants",
+                "{{newRestaurantId}}"
+              ],
+              "raw": "{{baseUrl}}/restaurants/{{newRestaurantId}}"
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Elimina di nuovo: 404",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "restaurants",
+                "{{newRestaurantId}}"
+              ],
+              "raw": "{{baseUrl}}/restaurants/{{newRestaurantId}}"
+            },
+            "description": "Stato del server invariato: DELETE e' idempotente."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. Casi limite ed errori",
+      "item": [
+        {
+          "name": "Id inesistente: 404",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "restaurants",
+                "999"
+              ],
+              "raw": "{{baseUrl}}/restaurants/999"
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Id non numerico: 400",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "restaurants",
+                "abc"
+              ],
+              "raw": "{{baseUrl}}/restaurants/abc"
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crea senza location: 400",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "restaurants"
+              ],
+              "query": [
+                {
+                  "key": "name",
+                  "value": "Senza%20posto"
+                }
+              ],
+              "raw": "{{baseUrl}}/restaurants?name=Senza%20posto"
+            },
+            "description": "location e' obbligatorio."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Menu inesistente: 200 vuoto",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "menus",
+                "byid",
+                "999"
+              ],
+              "raw": "{{baseUrl}}/menus/byid/999"
+            },
+            "description": "Il controller restituisce null: sarebbe meglio un 404."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Corpo vuoto\", () => pm.expect(pm.response.text()).to.eql(\"\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Piatto su ristorante senza menu: 200 vuoto",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "menus",
+                "addpiatto",
+                "0"
+              ],
+              "query": [
+                {
+                  "key": "name",
+                  "value": "Carbonara"
+                },
+                {
+                  "key": "price",
+                  "value": "11"
+                }
+              ],
+              "raw": "{{baseUrl}}/menus/addpiatto/0?name=Carbonara&price=11"
+            },
+            "description": "Il service restituisce null."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Corpo vuoto\", () => pm.expect(pm.response.text()).to.eql(\"\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Piatto su ristorante inesistente: 500",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "menus",
+                "addpiatto",
+                "999"
+              ],
+              "query": [
+                {
+                  "key": "name",
+                  "value": "Carbonara"
+                },
+                {
+                  "key": "price",
+                  "value": "11"
+                }
+              ],
+              "raw": "{{baseUrl}}/menus/addpiatto/999?name=Carbonara&price=11"
+            },
+            "description": "requireNonNull lancia NullPointerException: sarebbe meglio un 404."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 500\", () => pm.response.to.have.status(500));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Nomi e prezzi non allineati: 200 vuoto",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "menus",
+                "addmenu",
+                "0"
+              ],
+              "query": [
+                {
+                  "key": "name",
+                  "value": "Gricia"
+                },
+                {
+                  "key": "name",
+                  "value": "Amatriciana"
+                },
+                {
+                  "key": "price",
+                  "value": "11"
+                }
+              ],
+              "raw": "{{baseUrl}}/menus/addmenu/0?name=Gricia&name=Amatriciana&price=11"
+            },
+            "description": "Due nomi e un prezzo: sarebbe meglio un 400."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Corpo vuoto\", () => pm.expect(pm.response.text()).to.eql(\"\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "addmenu su menu esistente (id fantasma)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "menus",
+                "addmenu",
+                "5"
+              ],
+              "query": [
+                {
+                  "key": "name",
+                  "value": "Risotto%20alla%20milanese"
+                },
+                {
+                  "key": "price",
+                  "value": "14"
+                }
+              ],
+              "raw": "{{baseUrl}}/menus/addmenu/5?name=Risotto%20alla%20milanese&price=14"
+            },
+            "description": "Seta ha gia' un menu: il repository aggiunge i piatti a quello vecchio ma restituisce l'oggetto nuovo, mai salvato."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const m = pm.response.json();",
+                  "pm.collectionVariables.set(\"ghostMenuId\", m.id);",
+                  "pm.test(\"La risposta ha solo il piatto nuovo\", () => pm.expect(m.piatti.length).to.eql(1));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "L'id fantasma non esiste",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "menus",
+                "byid",
+                "{{ghostMenuId}}"
+              ],
+              "raw": "{{baseUrl}}/menus/byid/{{ghostMenuId}}"
+            },
+            "description": "Conferma della richiesta precedente."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Corpo vuoto\", () => pm.expect(pm.response.text()).to.eql(\"\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
