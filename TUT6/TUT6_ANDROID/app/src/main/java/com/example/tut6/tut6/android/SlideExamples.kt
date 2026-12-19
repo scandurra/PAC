@@ -1,6 +1,8 @@
 package com.example.tut6.tut6.android
 
+import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -118,12 +120,20 @@ fun RestaurantNamesPreview() {
     TUT6_AndroidTheme { RestaurantNames(sampleRestaurants) }
 }
 
-/** Slide "Intent": un intent implicito, il sistema sceglie l'app che lo gestisce. */
+/**
+ * Slide "Intent": un intent implicito, il sistema sceglie l'app che lo gestisce.
+ * Il try/catch sulla slide non c'e' per brevita': senza, l'app si chiude se nessuna app
+ * sa gestire l'intent (succede sugli emulatori senza Google Maps).
+ */
 @Composable
 fun OpenMapButton() {
     val context = LocalContext.current
     Button(onClick = {
         val intent = Intent(Intent.ACTION_VIEW, "geo:0,0?q=Bergamo".toUri())
-        context.startActivity(intent)
+        try {
+            context.startActivity(intent)
+        } catch (e: ActivityNotFoundException) {
+            Toast.makeText(context, "Nessuna app per le mappe", Toast.LENGTH_SHORT).show()
+        }
     }) { Text("Apri la mappa") }
 }

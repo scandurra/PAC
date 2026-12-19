@@ -2,6 +2,7 @@ package com.example.tut6.restaurants
 
 import java.io.IOException
 import kotlinx.serialization.SerializationException
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import retrofit2.HttpException
 
 /**
@@ -25,4 +26,19 @@ fun errorMessage(e: Exception): String = when (e) {
     is SerializationException -> "Risposta non valida"
     is IllegalArgumentException -> "Richiesta non valida"
     else -> throw e
+}
+
+/**
+ * Trasforma l'indirizzo scritto nelle Impostazioni in quello da dare a Retrofit; null se non e'
+ * valido. Ci vuole http:// o https:// ("10.0.2.2:8085" da solo non e' un indirizzo) e Retrofit
+ * pretende che finisca con "/": lo si aggiunge. Query e frammento non hanno senso in un
+ * indirizzo base.
+ */
+fun normalizeBaseUrl(text: String): String? {
+    val trimmed = text.trim()
+    if (trimmed.isEmpty()) return null
+    val url = (if (trimmed.endsWith("/")) trimmed else "$trimmed/").toHttpUrlOrNull()
+        ?: return null
+    if (url.query != null || url.fragment != null) return null
+    return url.toString()
 }

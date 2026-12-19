@@ -30,9 +30,14 @@ data class RestaurantDetail(val id: Long) : NavKey
 @Serializable
 data object MenuSearch : NavKey
 
+@Serializable
+data object Settings : NavKey
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // L'indirizzo del server va letto prima della prima richiesta di rete
+        ServerSettings.init(applicationContext)
         enableEdgeToEdge()
         setContent {
             MaterialTheme {
@@ -58,6 +63,7 @@ fun RestaurantApp(
 ) {
     val state by listViewModel.uiState.collectAsStateWithLifecycle()
     val message by listViewModel.message.collectAsStateWithLifecycle()
+    val serverUrl by ServerSettings.url.collectAsStateWithLifecycle()
     val backStack = rememberNavBackStack(RestaurantList)
 
     NavDisplay(
@@ -68,17 +74,20 @@ fun RestaurantApp(
                 RestaurantListScreen(
                     state = state,
                     message = message,
+                    serverUrl = serverUrl,
                     onSearch = listViewModel::search,
                     onAdd = listViewModel::add,
                     onRetry = listViewModel::load,
                     onSelect = { id -> backStack.add(RestaurantDetail(id)) },
                     onMenuSearch = { backStack.add(MenuSearch) },
+                    onSettings = { backStack.add(Settings) },
                     modifier = modifier
                 )
             }
             entry<RestaurantDetail> { key ->
-                // Un ViewModel per ogni ristorante, distinto dalla chiave
-                val detail = viewModel(key = "detail-${key.id}") {
+                // Un ViewModel per ogni ristorante e per ogni server: cambiando indirizzo
+                // non restano a video i dati del server di prima
+                val detail = viewModel(key = "detail-$serverUrl-${key.id}") {
                     RestaurantDetailViewModel(key.id)
                 }
                 val detailState by detail.uiState.collectAsStateWithLifecycle()
@@ -102,12 +111,26 @@ fun RestaurantApp(
                 )
             }
             entry<MenuSearch> {
-                val search: MenuSearchViewModel = viewModel()
+                val search: MenuSearchViewModel = viewModel(key = "menus-$serverUrl")
                 val searchState by search.uiState.collectAsStateWithLifecycle()
                 MenuSearchScreen(
                     state = searchState,
                     onSearchByName = search::searchByName,
                     onSearchById = search::searchById,
+                    modifier = modifier
+                )
+            }
+            entry<Settings> {
+                SettingsScreen(
+                    currentUrl = serverUrl,
+                    onSave = { text ->
+                        val saved = ServerSettings.save(text)
+                        if (saved) {
+                            listViewModel.load()          // l'elenco si ricarica dal nuovo server
+                            backStack.removeLastOrNull()  // e si torna indietro
+                        }
+                        saved
+                    },
                     modifier = modifier
                 )
             }

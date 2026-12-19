@@ -99,13 +99,18 @@ private object EmptyBodyAsNull : Converter.Factory() {
 }
 
 object Network {
-    // 10.0.2.2 = il PC visto dall'emulatore; porta e percorso sono quelli del server
-    private const val BASE_URL = "http://10.0.2.2:8085/api/v1/"
-
     private val json = Json { ignoreUnknownKeys = true }
 
-    fun create(client: OkHttpClient = OkHttpClient()): RestaurantApi = Retrofit.Builder()
-        .baseUrl(BASE_URL)
+    // Un solo OkHttpClient per tutta l'app: connessioni e thread si riusano anche se cambia l'indirizzo
+    private val sharedClient by lazy { OkHttpClient() }
+
+    private var current: Pair<String, RestaurantApi>? = null
+
+    fun create(
+        client: OkHttpClient = OkHttpClient(),
+        baseUrl: String = DEFAULT_BASE_URL
+    ): RestaurantApi = Retrofit.Builder()
+        .baseUrl(baseUrl)
         .client(client)
         // L'ordine conta: prima il controllo del corpo vuoto, poi il JSON
         .addConverterFactory(EmptyBodyAsNull)
@@ -113,5 +118,15 @@ object Network {
         .build()
         .create(RestaurantApi::class.java)
 
-    val api: RestaurantApi by lazy { create() }
+    /**
+     * L'API per l'indirizzo scelto nelle Impostazioni. Va chiesta a ogni richiesta e non
+     * conservata: si ricostruisce solo quando l'indirizzo cambia. Si usa dal main thread.
+     */
+    val api: RestaurantApi
+        get() {
+            val url = ServerSettings.url.value
+            val saved = current
+            if (saved != null && saved.first == url) return saved.second
+            return create(sharedClient, url).also { current = url to it }
+        }
 }

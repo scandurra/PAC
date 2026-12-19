@@ -18,6 +18,7 @@ import androidx.compose.ui.platform.LocalContext
 /**
  * Mostra il contenuto solo se l'app puo' usare la rete locale (il PC con Spring e' sulla rete
  * locale dell'emulatore). Da Android 17 (API 37) il permesso va chiesto a runtime.
+ * Finche' non e' concesso non si raggiunge nessuna schermata, Impostazioni comprese.
  */
 @Composable
 fun LocalNetworkGate(

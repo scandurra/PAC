@@ -35,11 +35,13 @@ import androidx.compose.ui.unit.dp
 fun RestaurantListScreen(
     state: RestaurantsUiState,
     message: String?,
+    serverUrl: String,
     onSearch: (String) -> Unit,
     onAdd: (String, String) -> Boolean,
     onRetry: () -> Unit,
     onSelect: (Long) -> Unit,
     onMenuSearch: () -> Unit,
+    onSettings: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     var prefix by rememberSaveable { mutableStateOf("") }
@@ -49,6 +51,9 @@ fun RestaurantListScreen(
     LazyColumn(modifier.fillMaxSize()) {
         item {
             Section {
+                // Si vede subito a quale server sta parlando l'app
+                Text("Server: $serverUrl", style = MaterialTheme.typography.bodySmall)
+                TextButton(onClick = onSettings) { Text("Impostazioni") }
                 Field(prefix, { prefix = it }, "Nome che inizia per (maiuscole comprese)")
                 Button(onClick = { onSearch(prefix) }) { Text("Cerca") }
                 TextButton(onClick = onMenuSearch) { Text("Cerca un menu") }
@@ -206,6 +211,61 @@ fun MenuSearchScreen(
         }
         state.menu?.let { menu ->
             dishes("${menu.restaurant.name} (menu ${menu.id})", menu.piatti)
+        }
+    }
+}
+
+/**
+ * Impostazioni: l'indirizzo base delle API. Si salva solo se e' un indirizzo http o https
+ * valido; onSave dice se e' stato accettato.
+ */
+@Composable
+fun SettingsScreen(
+    currentUrl: String,
+    onSave: (String) -> Boolean,
+    modifier: Modifier = Modifier
+) {
+    var url by rememberSaveable { mutableStateOf(currentUrl) }
+    var invalid by rememberSaveable { mutableStateOf(false) }
+
+    LazyColumn(modifier.fillMaxSize()) {
+        item {
+            Section {
+                Text("Indirizzo del server", style = MaterialTheme.typography.titleMedium)
+                Field(
+                    value = url,
+                    onValueChange = {
+                        url = it
+                        invalid = false
+                    },
+                    label = "Indirizzo base delle API",
+                    keyboardType = KeyboardType.Uri
+                )
+                if (invalid) {
+                    Text(
+                        "Indirizzo non valido: ci vuole http:// o https://, ad esempio $DEFAULT_BASE_URL",
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
+                Button(onClick = { invalid = !onSave(url) }) { Text("Salva") }
+                OutlinedButton(onClick = {
+                    url = DEFAULT_BASE_URL
+                    invalid = false
+                }) { Text("Ripristina il predefinito") }
+            }
+            HorizontalDivider()
+        }
+        item {
+            Section {
+                Text("Quale indirizzo usare", style = MaterialTheme.typography.titleMedium)
+                Text("Emulatore (10.0.2.2 e' il PC): $DEFAULT_BASE_URL")
+                Text(
+                    "Telefono con cavo USB, dopo \"adb reverse tcp:8085 tcp:8085\": " +
+                        "http://localhost:8085/api/v1/"
+                )
+                Text("Telefono sulla stessa rete Wi-Fi del PC: http://IP-DEL-PC:8085/api/v1/")
+                Text("Porta e percorso sono quelli del server: l'indirizzo finisce dove iniziano restaurants e menus.")
+            }
         }
     }
 }

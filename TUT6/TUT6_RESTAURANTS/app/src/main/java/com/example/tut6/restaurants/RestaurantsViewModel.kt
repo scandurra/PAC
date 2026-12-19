@@ -16,8 +16,11 @@ sealed interface RestaurantsUiState {
 }
 
 class RestaurantsViewModel(
-    private val api: RestaurantApi = Network.api
+    // Una funzione e non l'API stessa: l'indirizzo del server puo' cambiare nelle Impostazioni
+    private val apiProvider: () -> RestaurantApi = { Network.api }
 ) : ViewModel() {
+
+    private val api get() = apiProvider()
 
     private val _uiState =
         MutableStateFlow<RestaurantsUiState>(RestaurantsUiState.Loading)

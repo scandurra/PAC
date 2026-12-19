@@ -4,5 +4,9 @@
 <dict>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>Il Bluetooth serve a cercare e collegarsi ai dispositivi vicini.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>La posizione serve a mostrare i dispositivi e i servizi vicini a te.</string>
 </dict>
 </plist>

@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- HTTP non cifrato e' bloccato: lo si permette solo verso 10.0.2.2, cioe' il PC visto dall'emulatore. -->
+<!--
+    Solo per le prove in aula. L'indirizzo del server si sceglie nelle Impostazioni e puo' essere
+    10.0.2.2, localhost o l'IP del PC sulla rete locale, quindi HTTP non cifrato e' permesso verso
+    qualsiasi indirizzo. Le slide, con un solo indirizzo fisso, lo permettono solo per quello
+    (domain-config). In un'app vera: HTTPS, e HTTP al massimo per gli host di sviluppo.
+-->
 <network-security-config>
-    <domain-config cleartextTrafficPermitted="true">
-        <domain includeSubdomains="false">10.0.2.2</domain>
-    </domain-config>
+    <base-config cleartextTrafficPermitted="true" />
 </network-security-config>
