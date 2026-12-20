@@ -32,6 +32,7 @@ class AndroidPermissionsController(private val context: Context) : PermissionsCo
     private var pending: CompletableDeferred<Unit>? = null
 
     fun onResult() {
+        AppLog.d("Permissions", "la richiesta di sistema si e' chiusa")
         pending?.complete(Unit)
         pending = null
     }
@@ -45,6 +46,7 @@ class AndroidPermissionsController(private val context: Context) : PermissionsCo
         if (!isGranted(permission) && names.isNotEmpty() && launcher != null) {
             val answer = CompletableDeferred<Unit>()
             pending = answer
+            AppLog.d("Permissions", "richiesta di sistema (API ${Build.VERSION.SDK_INT}): ${names.joinToString()}")
             launcher.launch(names)
             answer.await()
         }

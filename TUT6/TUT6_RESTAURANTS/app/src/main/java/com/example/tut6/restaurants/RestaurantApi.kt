@@ -102,7 +102,9 @@ object Network {
     private val json = Json { ignoreUnknownKeys = true }
 
     // Un solo OkHttpClient per tutta l'app: connessioni e thread si riusano anche se cambia l'indirizzo
-    private val sharedClient by lazy { OkHttpClient() }
+    private val sharedClient by lazy {
+        OkHttpClient.Builder().addInterceptor(LoggingInterceptor()).build()
+    }
 
     private var current: Pair<String, RestaurantApi>? = null
 
@@ -127,6 +129,7 @@ object Network {
             val url = ServerSettings.url.value
             val saved = current
             if (saved != null && saved.first == url) return saved.second
+            AppLog.d("Network", "nuovo client Retrofit per $url")
             return create(sharedClient, url).also { current = url to it }
         }
 }

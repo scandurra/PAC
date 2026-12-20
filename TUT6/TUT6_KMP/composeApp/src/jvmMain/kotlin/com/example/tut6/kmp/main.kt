@@ -5,7 +5,10 @@ import androidx.compose.ui.window.application
 
 fun main() = application {
     Window(
-        onCloseRequest = ::exitApplication,
+        onCloseRequest = {
+            AppLog.i("Desktop", "finestra chiusa")
+            exitApplication()
+        },
         title = "TUT6_KMP",
     ) {
         App()

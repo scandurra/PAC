@@ -1,5 +1,7 @@
 package com.example.tut6.restaurants
 
+import android.content.pm.ApplicationInfo
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -36,8 +38,17 @@ data object Settings : NavKey
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Nelle build di rilascio niente messaggi DEBUG (si riconosce dal flag "debuggable")
+        val debuggable = (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
+        AppLog.minLevel = if (debuggable) LogLevel.DEBUG else LogLevel.INFO
         // L'indirizzo del server va letto prima della prima richiesta di rete
         ServerSettings.init(applicationContext)
+        AppLog.i(
+            "App",
+            "avvio" + (if (savedInstanceState != null) " (Activity ricreata)" else "") +
+                ": Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT}), " +
+                "${Build.MANUFACTURER} ${Build.MODEL}, server ${ServerSettings.url.value}"
+        )
         enableEdgeToEdge()
         setContent {
             MaterialTheme {
@@ -53,6 +64,11 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    override fun onDestroy() {
+        AppLog.d("App", "onDestroy (finishing=$isFinishing)")
+        super.onDestroy()
     }
 }
 
@@ -71,6 +87,7 @@ fun RestaurantApp(
         onBack = { backStack.removeLastOrNull() },
         entryProvider = entryProvider {
             entry<RestaurantList> {
+                LaunchedEffect(Unit) { AppLog.i("Navigation", "elenco dei ristoranti") }
                 RestaurantListScreen(
                     state = state,
                     message = message,
@@ -92,7 +109,10 @@ fun RestaurantApp(
                 }
                 val detailState by detail.uiState.collectAsStateWithLifecycle()
 
-                LaunchedEffect(key.id) { detail.load() }
+                LaunchedEffect(key.id) {
+                    AppLog.i("Navigation", "dettaglio del ristorante ${key.id}")
+                    detail.load()
+                }
                 LaunchedEffect(detailState.deleted) {
                     if (detailState.deleted) {
                         detail.deletionHandled()
@@ -111,6 +131,7 @@ fun RestaurantApp(
                 )
             }
             entry<MenuSearch> {
+                LaunchedEffect(Unit) { AppLog.i("Navigation", "ricerca di un menu") }
                 val search: MenuSearchViewModel = viewModel(key = "menus-$serverUrl")
                 val searchState by search.uiState.collectAsStateWithLifecycle()
                 MenuSearchScreen(
@@ -121,6 +142,7 @@ fun RestaurantApp(
                 )
             }
             entry<Settings> {
+                LaunchedEffect(Unit) { AppLog.i("Navigation", "impostazioni") }
                 SettingsScreen(
                     currentUrl = serverUrl,
                     onSave = { text ->

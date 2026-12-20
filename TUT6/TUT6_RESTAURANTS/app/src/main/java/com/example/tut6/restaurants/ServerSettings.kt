@@ -38,11 +38,21 @@ object ServerSettings {
         preferences = saved
         // Un valore non valido (file modificato a mano) si ignora
         _url.value = saved.getString(KEY_URL, null)?.let(::normalizeBaseUrl) ?: DEFAULT_BASE_URL
+        AppLog.i(
+            "Settings",
+            "indirizzo del server: ${_url.value}" +
+                if (_url.value == DEFAULT_BASE_URL) " (predefinito)" else " (scelto nelle Impostazioni)"
+        )
     }
 
     /** Salva l'indirizzo e lo rende subito attivo; false se non e' valido (non cambia niente). */
     fun save(text: String): Boolean {
-        val normalized = normalizeBaseUrl(text) ?: return false
+        val normalized = normalizeBaseUrl(text)
+        if (normalized == null) {
+            AppLog.w("Settings", "indirizzo non valido, ignorato: \"$text\"")
+            return false
+        }
+        AppLog.i("Settings", "indirizzo cambiato: ${_url.value} -> $normalized")
         preferences?.edit { putString(KEY_URL, normalized) }
         _url.value = normalized
         return true

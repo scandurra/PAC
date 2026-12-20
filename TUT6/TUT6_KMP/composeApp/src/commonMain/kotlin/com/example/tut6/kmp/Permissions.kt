@@ -57,7 +57,11 @@ fun PermissionsPanel(modifier: Modifier = Modifier) {
     val statuses = remember { mutableStateMapOf<AppPermission, PermissionStatus>() }
 
     LaunchedEffect(controller) {
-        AppPermission.entries.forEach { statuses[it] = controller.status(it) }
+        AppPermission.entries.forEach {
+            val status = controller.status(it)
+            statuses[it] = status
+            AppLog.i("Permissions", "stato iniziale: ${it.label} = $status")
+        }
     }
 
     Column(modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -81,11 +85,21 @@ fun PermissionsPanel(modifier: Modifier = Modifier) {
                     )
                 }
                 Button(
-                    onClick = { scope.launch { statuses[permission] = controller.request(permission) } },
+                    onClick = {
+                        scope.launch {
+                            AppLog.i("Permissions", "richiesta: ${permission.label}")
+                            val result = controller.request(permission)
+                            statuses[permission] = result
+                            AppLog.i("Permissions", "risposta: ${permission.label} = $result")
+                        }
+                    },
                     enabled = status != PermissionStatus.GRANTED
                 ) { Text("Richiedi") }
             }
         }
-        TextButton(onClick = controller::openSettings) { Text("Impostazioni dell'app") }
+        TextButton(onClick = {
+            AppLog.i("Permissions", "apro le impostazioni dell'app")
+            controller.openSettings()
+        }) { Text("Impostazioni dell'app") }
     }
 }

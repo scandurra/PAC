@@ -26,6 +26,7 @@ import tut6_kmp.composeapp.generated.resources.compose_multiplatform
 fun App() {
     MaterialTheme {
         var showContent by remember { mutableStateOf(false) }
+        LaunchedEffect(Unit) { AppLog.i("App", "avvio su ${getPlatform().name}") }
         Column(
             modifier = Modifier
                 .background(MaterialTheme.colorScheme.primaryContainer)
@@ -34,7 +35,10 @@ fun App() {
                 .verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Button(onClick = { showContent = !showContent }) {
+            Button(onClick = {
+                showContent = !showContent
+                AppLog.d("App", "pulsante \"Click me!\": contenuto ${if (showContent) "mostrato" else "nascosto"}")
+            }) {
                 Text("Click me!")
             }
             AnimatedVisibility(showContent) {

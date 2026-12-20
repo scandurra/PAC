@@ -8,6 +8,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -35,7 +36,22 @@ fun LocalNetworkGate(
     }
     val launcher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
-    ) { result -> granted = result }
+    ) { result ->
+        AppLog.i("Permission", "rete locale: risposta dell'utente = ${if (result) "concesso" else "negato"}")
+        granted = result
+    }
+
+    LaunchedEffect(Unit) {
+        AppLog.i(
+            "Permission",
+            when {
+                Build.VERSION.SDK_INT < 37 ->
+                    "rete locale: non serve (API ${Build.VERSION.SDK_INT}, il permesso esiste da API 37)"
+                granted -> "rete locale: gia' concesso"
+                else -> "rete locale: da chiedere all'utente"
+            }
+        )
+    }
 
     if (granted) {
         content()
@@ -43,6 +59,7 @@ fun LocalNetworkGate(
         Centered(modifier) {
             Text("Per contattare il server serve l'accesso alla rete locale")
             Button(onClick = {
+                AppLog.d("Permission", "richiedo ACCESS_LOCAL_NETWORK")
                 launcher.launch(Manifest.permission.ACCESS_LOCAL_NETWORK)
             }) {
                 Text("Consenti rete locale")

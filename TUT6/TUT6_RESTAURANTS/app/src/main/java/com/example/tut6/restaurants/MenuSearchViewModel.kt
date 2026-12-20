@@ -29,31 +29,39 @@ class MenuSearchViewModel(
 
     /** Il nome deve essere quello esatto del ristorante. */
     fun searchByName(name: String) {
-        if (name.isNotBlank()) search { api.getMenuByRestaurantName(name.trim()) }
+        if (name.isNotBlank()) {
+            search("ricerca del menu di \"${name.trim()}\"") { api.getMenuByRestaurantName(name.trim()) }
+        }
     }
 
     fun searchById(text: String) {
         val menuId = text.trim().toLongOrNull()
         if (menuId == null) {
+            AppLog.d("MenuSearch", "id del menu non valido: \"$text\"")
             searchJob?.cancel()
             _uiState.value = MenuSearchUiState(message = "L'id del menu e' un numero")
         } else {
-            search { api.getMenuById(menuId) }
+            search("ricerca del menu $menuId") { api.getMenuById(menuId) }
         }
     }
 
-    private fun search(call: suspend () -> Response<Menu>) {
+    private fun search(action: String, call: suspend () -> Response<Menu>) {
         searchJob?.cancel()
         searchJob = viewModelScope.launch {
             _uiState.value = MenuSearchUiState(loading = true)
             _uiState.value = try {
                 val menu = call().bodyOrNull()
+                AppLog.i(
+                    "MenuSearch",
+                    if (menu == null) "$action: nessun menu"
+                    else "$action: trovato il menu ${menu.id} con ${menu.piatti.size} piatti"
+                )
                 MenuSearchUiState(
                     menu = menu,
                     message = if (menu == null) "Nessun menu trovato" else null
                 )
             } catch (e: Exception) {
-                MenuSearchUiState(message = errorMessage(e))
+                MenuSearchUiState(message = reportError("MenuSearch", action, e))
             }
         }
     }

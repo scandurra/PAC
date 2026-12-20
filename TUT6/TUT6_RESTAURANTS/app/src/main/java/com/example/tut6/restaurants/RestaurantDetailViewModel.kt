@@ -29,7 +29,7 @@ class RestaurantDetailViewModel(
     private val _uiState = MutableStateFlow(DetailUiState())
     val uiState: StateFlow<DetailUiState> = _uiState.asStateFlow()
 
-    fun load() = request {
+    fun load() = request("caricamento") {
         _uiState.update { it.copy(restaurant = null, menu = null) }
         val restaurant = api.getRestaurant(id)
         _uiState.update { it.copy(restaurant = restaurant) }
@@ -44,13 +44,15 @@ class RestaurantDetailViewModel(
         if (_uiState.value.loading) return false
         val piatto = parsePiatto(name, price)
         if (piatto == null) {
+            AppLog.d("Detail", "piatto rifiutato: nome \"$name\", prezzo \"$price\"")
             _uiState.update { it.copy(message = "Nome (senza virgole) e prezzo non validi") }
             return false
         }
         if (_uiState.value.menu == null) {
+            AppLog.d("Detail", "piatto \"${piatto.nome}\" aggiunto alla bozza del menu")
             _uiState.update { it.copy(draft = it.draft + piatto, message = null) }
         } else {
-            request {
+            request("aggiunta del piatto") {
                 api.addDish(id, piatto.nome, piatto.prezzo).bodyOrNull()
                 readMenu()
             }
@@ -61,7 +63,7 @@ class RestaurantDetailViewModel(
     fun createMenu() {
         val draft = _uiState.value.draft
         if (draft.isEmpty()) return
-        request {
+        request("creazione del menu") {
             api.createMenu(id, draft.map { it.nome }, draft.map { it.prezzo }).bodyOrNull()
             _uiState.update { it.copy(draft = emptyList()) }
             // Si rilegge il menu: la risposta di addmenu non sempre e' quella salvata
@@ -69,7 +71,7 @@ class RestaurantDetailViewModel(
         }
     }
 
-    fun delete() = request {
+    fun delete() = request("cancellazione") {
         api.deleteRestaurant(id).bodyOrNull()
         _uiState.update { it.copy(deleted = true) }
     }
@@ -85,14 +87,18 @@ class RestaurantDetailViewModel(
     }
 
     /** Una richiesta alla volta, con indicatore di caricamento ed errori. */
-    private fun request(block: suspend () -> Unit) {
-        if (_uiState.value.loading) return
+    private fun request(action: String, block: suspend () -> Unit) {
+        if (_uiState.value.loading) {
+            AppLog.d("Detail", "ristorante $id: $action ignorata, c'e' gia' una richiesta in corso")
+            return
+        }
         _uiState.update { it.copy(loading = true, message = null) }
         viewModelScope.launch {
             try {
                 block()
+                AppLog.i("Detail", "ristorante $id: $action riuscita")
             } catch (e: Exception) {
-                _uiState.update { it.copy(message = errorMessage(e)) }
+                _uiState.update { it.copy(message = reportError("Detail", "ristorante $id: $action", e)) }
             } finally {
                 _uiState.update { it.copy(loading = false) }
             }

@@ -44,9 +44,14 @@ class RestaurantsViewModel(
                 val restaurants =
                     if (prefix.isEmpty()) api.getRestaurants()
                     else api.getRestaurantsByPrefix(prefix)
+                AppLog.i(
+                    "List",
+                    "elenco caricato: ${restaurants.size} ristoranti" +
+                        if (prefix.isEmpty()) "" else " (prefisso \"$prefix\")"
+                )
                 RestaurantsUiState.Success(restaurants)
             } catch (e: Exception) {
-                RestaurantsUiState.Error(errorMessage(e))
+                RestaurantsUiState.Error(reportError("List", "caricamento dell'elenco", e))
             }
         }
     }
@@ -54,22 +59,25 @@ class RestaurantsViewModel(
     /** Con il testo vuoto torna l'elenco completo. */
     fun search(text: String) {
         prefix = text.trim()
+        AppLog.i("List", if (prefix.isEmpty()) "ricerca azzerata" else "ricerca per prefisso \"$prefix\"")
         load()
     }
 
     /** Restituisce false se i dati non sono completi. */
     fun add(name: String, location: String): Boolean {
         if (name.isBlank() || location.isBlank()) {
+            AppLog.d("List", "aggiunta rifiutata: servono nome e citta'")
             _message.value = "Servono nome e citta'"
             return false
         }
         viewModelScope.launch {
             _message.value = try {
                 val created = api.addRestaurant(name.trim(), location.trim())
+                AppLog.i("List", "creato ${created.name} (id ${created.id})")
                 load()
                 "Creato ${created.name} (id ${created.id})"
             } catch (e: Exception) {
-                errorMessage(e)
+                reportError("List", "aggiunta di \"${name.trim()}\"", e)
             }
         }
         return true

@@ -39,6 +39,11 @@ android {
     buildFeatures {
         compose = true
     }
+    testOptions {
+        // I test JVM passano da AppLog, che scrive con android.util.Log: sulla JVM quella classe
+        // non c'e', e con questa opzione i suoi metodi non fanno niente invece di lanciare un errore
+        unitTests.isReturnDefaultValues = true
+    }
 }
 
 kotlin {
